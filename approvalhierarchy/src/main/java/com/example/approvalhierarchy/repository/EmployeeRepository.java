@@ -22,4 +22,7 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
 
     @Query("SELECT COUNT(e) > 0 FROM Employee e WHERE e.manager.id = :employeeId")
     boolean hasSubordinates(Long employeeId);// Returns a boolean that is true if the employee has any subordinate.
+
+    // ISPM: Find ghost employees (employees not linked to any user account)
+    List<Employee> findByUserAccountIsNull();
 }

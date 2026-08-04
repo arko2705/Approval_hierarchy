@@ -63,3 +63,118 @@ footer {
     color: #6c757d;
     font-size: 0.875rem;
 }
+
+/* ===== ISPM (Identity Security Posture Management) Styles ===== */
+
+/* Posture Grade Card */
+.ispm-grade-card {
+    border: 2px solid #dee2e6;
+}
+
+.ispm-grade {
+    font-size: 4rem;
+    font-weight: 900;
+    line-height: 1;
+    margin: 0.5rem 0;
+}
+
+.ispm-grade.grade-a { color: #198754; }
+.ispm-grade.grade-b { color: #20c997; }
+.ispm-grade.grade-c { color: #ffc107; }
+.ispm-grade.grade-d { color: #fd7e14; }
+.ispm-grade.grade-f { color: #dc3545; }
+
+/* ISPM Title Icon */
+.ispm-title-icon {
+    font-size: 1.5rem;
+    margin-right: 0.25rem;
+}
+
+/* Risk Level Badges */
+.ispm-badge-critical {
+    background-color: #dc3545 !important;
+    color: white !important;
+    font-size: 0.75rem;
+    padding: 0.4em 0.75em;
+}
+
+.ispm-badge-high {
+    background-color: #fd7e14 !important;
+    color: white !important;
+    font-size: 0.75rem;
+    padding: 0.4em 0.75em;
+}
+
+.ispm-badge-medium {
+    background-color: #ffc107 !important;
+    color: #212529 !important;
+    font-size: 0.75rem;
+    padding: 0.4em 0.75em;
+}
+
+.ispm-badge-low {
+    background-color: #198754 !important;
+    color: white !important;
+    font-size: 0.75rem;
+    padding: 0.4em 0.75em;
+}
+
+/* Risk Score Bar (inline mini progress bar) */
+.ispm-score-bar {
+    width: 80px;
+    height: 8px;
+    background-color: #e9ecef;
+    border-radius: 4px;
+    overflow: hidden;
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 6px;
+}
+
+.ispm-score-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+.ispm-score-fill.fill-critical { background-color: #dc3545; }
+.ispm-score-fill.fill-high { background-color: #fd7e14; }
+.ispm-score-fill.fill-medium { background-color: #ffc107; }
+.ispm-score-fill.fill-low { background-color: #198754; }
+
+/* Progress bar colors for risk distribution */
+.ispm-bar-critical { background-color: #dc3545 !important; }
+.ispm-bar-high { background-color: #fd7e14 !important; }
+.ispm-bar-medium { background-color: #ffc107 !important; color: #212529 !important; }
+.ispm-bar-low { background-color: #198754 !important; }
+
+/* Risk factors list */
+.ispm-risk-factors li {
+    margin-bottom: 2px;
+}
+
+.ispm-risk-factors small {
+    font-size: 0.78rem;
+    color: #6c757d;
+}
+
+/* ISPM Dashboard Card on Home Page */
+.ispm-home-card {
+    border: 2px solid #6f42c1;
+    background: linear-gradient(135deg, #f8f5ff 0%, #ede7f6 100%);
+}
+
+.ispm-home-card .card-title {
+    color: #6f42c1;
+}
+
+.ispm-home-card .btn {
+    background-color: #6f42c1;
+    border-color: #6f42c1;
+    color: white;
+}
+
+.ispm-home-card .btn:hover {
+    background-color: #5a32a3;
+    border-color: #5a32a3;
+}

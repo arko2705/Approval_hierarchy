@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ISPM Findings - Orphan Account Detection</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation Header -->
+        <header class="py-3 mb-4 border-bottom">
+            <div class="d-flex flex-column flex-md-row align-items-center">
+                <a href="/" class="d-flex align-items-center text-dark text-decoration-none">
+                    <span class="fs-4">Approval Hierarchy System</span>
+                </a>
+                <nav class="d-inline-flex mt-2 mt-md-0 ms-md-auto">
+                    <a class="me-3 py-2 text-dark text-decoration-none" th:href="@{/}">Home</a>
+                    <a class="me-3 py-2 text-dark text-decoration-none" th:href="@{/employees}">Employees</a>
+                    <a class="me-3 py-2 text-dark text-decoration-none" th:href="@{/requests}">Requests</a>
+                    <a class="me-3 py-2 text-dark text-decoration-none fw-bold" th:href="@{/posture}">ISPM</a>
+                    <a class="py-2 text-dark text-decoration-none" th:href="@{/admin}">Admin</a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a th:href="@{/posture}">ISPM Dashboard</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Findings</li>
+            </ol>
+        </nav>
+
+        <!-- Page Title -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="mb-1">
+                    <span class="ispm-title-icon">&#128270;</span>
+                    Identity Posture Findings
+                </h1>
+                <p class="text-muted mb-0">Security findings that need remediation — orphan accounts and ghost identities.</p>
+            </div>
+            <a th:href="@{/posture}" class="btn btn-outline-secondary">
+                &laquo; Back to Dashboard
+            </a>
+        </div>
+
+        <!-- Summary Alert -->
+        <div class="alert ispm-alert-summary mb-4" role="alert"
+             th:classappend="${(summary.orphanUserAccounts + summary.ghostEmployees) == 0 ? 'alert-success' : 'alert-warning'}">
+            <strong th:if="${(summary.orphanUserAccounts + summary.ghostEmployees) > 0}">
+                &#9888; <span th:text="${summary.orphanUserAccounts + summary.ghostEmployees}">0</span> finding(s) detected 
+                that require attention.
+            </strong>
+            <strong th:if="${(summary.orphanUserAccounts + summary.ghostEmployees) == 0}">
+                &#10003; No orphan account or ghost identity findings detected. Your identity store is clean!
+            </strong>
+        </div>
+
+        <!-- Orphan User Accounts Section -->
+        <div class="card mb-4 border-danger">
+            <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    &#128274; Orphan User Accounts
+                    <span class="badge bg-light text-danger ms-2" th:text="${#lists.size(orphanUsers)}">0</span>
+                </h5>
+                <small>User accounts with no linked Employee profile</small>
+            </div>
+            <div class="card-body">
+                <div th:if="${#lists.isEmpty(orphanUsers)}" class="text-center py-4">
+                    <p class="text-success mb-0">
+                        <strong>&#10003; No orphan user accounts found.</strong><br>
+                        All user accounts are properly linked to employee profiles.
+                    </p>
+                </div>
+                <div th:unless="${#lists.isEmpty(orphanUsers)}">
+                    <div class="alert alert-danger mb-3">
+                        <strong>What does this mean?</strong> These are user accounts that can authenticate (log in) 
+                        but have no associated employee profile. They represent a security risk because:
+                        <ul class="mb-0 mt-1">
+                            <li>The identity cannot be traced to a real person in the organization</li>
+                            <li>No manager oversight exists for these accounts</li>
+                            <li>Access cannot be properly governed through the approval hierarchy</li>
+                        </ul>
+                    </div>
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>User ID</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Roles</th>
+                                <th>Severity</th>
+                                <th>Recommended Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="user : ${orphanUsers}" class="table-danger">
+                                <td th:text="${user.id}">1</td>
+                                <td>
+                                    <strong th:text="${user.username}">username</strong>
+                                </td>
+                                <td th:text="${user.email}">email@example.com</td>
+                                <td>
+                                    <span th:each="role : ${user.roles}">
+                                        <span class="badge"
+                                              th:classappend="${role.name == 'ADMIN' ? 'bg-danger' : 
+                                                               role.name == 'MANAGER' ? 'bg-primary' : 
+                                                               role.name == 'HR' ? 'bg-info' : 'bg-secondary'}"
+                                              th:text="${role.name}">ROLE</span>
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge ispm-badge-critical">CRITICAL</span>
+                                </td>
+                                <td>
+                                    <a th:href="@{/admin/users/{id}/edit(id=${user.id})}" class="btn btn-sm btn-outline-primary">
+                                        Link to Employee
+                                    </a>
+                                    <a th:href="@{/admin/users/{id}/delete(id=${user.id})}" 
+                                       class="btn btn-sm btn-outline-danger ms-1"
+                                       onclick="return confirm('Are you sure? This will permanently delete this orphan account.');">
+                                        Delete
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ghost Employee Records Section -->
+        <div class="card mb-4 border-warning">
+            <div class="card-header bg-warning d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    &#128123; Ghost Employee Records
+                    <span class="badge bg-dark text-warning ms-2" th:text="${#lists.size(ghostEmployees)}">0</span>
+                </h5>
+                <small>Employee profiles with no linked User account</small>
+            </div>
+            <div class="card-body">
+                <div th:if="${#lists.isEmpty(ghostEmployees)}" class="text-center py-4">
+                    <p class="text-success mb-0">
+                        <strong>&#10003; No ghost employee records found.</strong><br>
+                        All employee profiles have associated user accounts.
+                    </p>
+                </div>
+                <div th:unless="${#lists.isEmpty(ghostEmployees)}">
+                    <div class="alert alert-warning mb-3">
+                        <strong>What does this mean?</strong> These are employee records in the directory 
+                        that have no associated login account. This could indicate:
+                        <ul class="mb-0 mt-1">
+                            <li>Stale employee records left after account deprovisioning</li>
+                            <li>Employees who were added to the directory but never provisioned access</li>
+                            <li>Potential data integrity issues in the identity store</li>
+                        </ul>
+                    </div>
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Employee ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Department</th>
+                                <th>Position</th>
+                                <th>Manager</th>
+                                <th>Severity</th>
+                                <th>Recommended Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="emp : ${ghostEmployees}" class="table-warning">
+                                <td th:text="${emp.id}">1</td>
+                                <td>
+                                    <strong th:text="${emp.name}">Name</strong>
+                                </td>
+                                <td th:text="${emp.email}">email@example.com</td>
+                                <td th:text="${emp.department != null ? emp.department : '—'}">Dept</td>
+                                <td th:text="${emp.position != null ? emp.position : '—'}">Position</td>
+                                <td th:text="${emp.manager != null ? emp.manager.name : 'No Manager'}">Manager</td>
+                                <td>
+                                    <span class="badge ispm-badge-high">HIGH</span>
+                                </td>
+                                <td>
+                                    <a th:href="@{/employees/edit/{id}(id=${emp.id})}" class="btn btn-sm btn-outline-primary">
+                                        Create Account
+                                    </a>
+                                    <a th:href="@{/employees/delete/{id}(id=${emp.id})}" 
+                                       class="btn btn-sm btn-outline-danger ms-1"
+                                       onclick="return confirm('Are you sure? This will permanently delete this ghost employee record.');">
+                                        Remove
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Remediation Guidelines -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">&#128218; Remediation Guidelines</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="fw-bold text-danger">For Orphan User Accounts:</h6>
+                        <ol>
+                            <li>Review the account to determine if it belongs to a real employee</li>
+                            <li>If valid, use <em>Admin &rarr; Edit User</em> to link it to an Employee profile</li>
+                            <li>If invalid or stale, delete the account immediately</li>
+                            <li>Investigate how the account was created without an Employee link</li>
+                        </ol>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="fw-bold text-warning">For Ghost Employee Records:</h6>
+                        <ol>
+                            <li>Verify if the employee is still active in the organization</li>
+                            <li>If active, use <em>Employees &rarr; Edit</em> to provision a user account</li>
+                            <li>If the employee has left, remove the record from the directory</li>
+                            <li>Review the deprovisioning process to prevent future occurrences</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="pt-3 mt-4 text-muted border-top">
+            &copy; 2025 Approval Hierarchy System — ISPM Module
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
